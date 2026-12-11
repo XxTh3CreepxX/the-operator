@@ -18,3 +18,8 @@ La spec (SPEC.md §3, §12, §18) chiede un monolite modulare su Supabase, clien
 - I test di sicurezza girano in CI su un PostgreSQL locale con uno shim minimo di Supabase (`tests/security/supabase-shim.sql`).
 - La chiave Anthropic vive solo nei secret del backend.
 - Le refusal del modello e gli output non validi vengono scartati senza bloccare il flusso.
+
+## Aggiornamento 2026-12-11
+- Fase di test a costo zero, per decisione del product owner: solo piani gratuiti, nessuna spesa API senza il suo via libera esplicito.
+- La funzione `agent-interpret` pubblicata su Supabase è solo deterministica (nessuna chiamata a Claude). Il fallback Claude resta nel codice, ma è spento finché non c'è una chiave e un budget approvato.
+- Progetto Supabase `the-operator` (eu-central-1, piano gratuito), migrazioni 0001 e 0002 applicate, nessun avviso di sicurezza.

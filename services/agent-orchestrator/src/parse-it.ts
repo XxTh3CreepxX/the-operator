@@ -103,8 +103,8 @@ function normalize(input: string): string {
   return input
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "") // lunedì -> lunedi
-    .replace(/[’`´]/g, "'")
+    .replace(/[\u0300-\u036f]/g, "") // lunedì -> lunedi
+    .replace(/[\u2019`\u00b4]/g, "'")
     .replace(/[.!?;,]+(\s|$)/g, " ") // sentence punctuation (keeps 15.30)
     .replace(/\s+/g, " ")
     .trim();
