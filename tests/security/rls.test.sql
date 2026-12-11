@@ -3,7 +3,10 @@
 begin;
 
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
-insert into public.users (id) values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  assert (select count(*) from public.users) = 2, 'signup trigger did not create profiles';
+  assert (select count(*) from public.user_preferences) = 2, 'signup trigger did not create preferences';
+end $$;
 
 -- Alice creates data
 set local role authenticated;

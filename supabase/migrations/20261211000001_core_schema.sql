@@ -3,12 +3,12 @@
 -- Cross-table references use composite (id, user_id) foreign keys, so a row can
 -- never point at another user's row even if a client sends a foreign id.
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 
 -- ---------------------------------------------------------------- helpers
 
 create or replace function public.set_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
   return new;
@@ -25,6 +25,16 @@ create table public.users (
   updated_at timestamptz not null default now()
 );
 
+-- Every new auth user gets a profile and default preferences.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.users (id) values (new.id) on conflict do nothing;
+  insert into public.user_preferences (user_id) values (new.id) on conflict do nothing;
+  return new;
+end $$;
+revoke execute on function public.handle_new_user() from public;
+
 create table public.user_preferences (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique default auth.uid() references public.users (id) on delete cascade,
@@ -36,6 +46,9 @@ create table public.user_preferences (
   privacy_settings jsonb not null default '{}'::jsonb,
   notification_preferences jsonb not null default '{}'::jsonb
 );
+
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
 
 -- ---------------------------------------------------------------- goals, projects, tasks
 
@@ -225,7 +238,7 @@ create index audit_logs_user_created_idx on public.audit_logs (user_id, created_
 
 alter table public.users enable row level security;
 create policy users_self on public.users for all to authenticated
-  using (id = auth.uid()) with check (id = auth.uid());
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 do $$
 declare t text;
@@ -234,14 +247,14 @@ begin
                            'sessions', 'interruptions', 'evidence', 'verifications'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('create policy %I_owner on public.%I for all to authenticated
-                    using (user_id = auth.uid()) with check (user_id = auth.uid())', t, t);
+                    using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()))', t, t);
   end loop;
 end $$;
 
 -- Audit log: owners read and append; nobody edits or deletes history through the API.
 alter table public.audit_logs enable row level security;
-create policy audit_logs_read on public.audit_logs for select to authenticated using (user_id = auth.uid());
-create policy audit_logs_append on public.audit_logs for insert to authenticated with check (user_id = auth.uid());
+create policy audit_logs_read on public.audit_logs for select to authenticated using (user_id = (select auth.uid()));
+create policy audit_logs_append on public.audit_logs for insert to authenticated with check (user_id = (select auth.uid()));
 
 -- ---------------------------------------------------------------- privileges
 
@@ -251,4 +264,5 @@ grant select, insert, update, delete on
   public.commitments, public.sessions, public.interruptions, public.evidence, public.verifications
   to authenticated;
 grant select, insert on public.audit_logs to authenticated;
+revoke update, delete, truncate on public.audit_logs from authenticated;
 revoke all on all tables in schema public from anon;
