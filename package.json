@@ -4,8 +4,9 @@
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -b",
-    "test:db": "bash scripts/test-db.sh"
+    "typecheck": "tsc -b && pnpm --filter @operator/web typecheck",
+    "test:db": "bash scripts/test-db.sh",
+    "build:web": "pnpm --filter @operator/web build"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

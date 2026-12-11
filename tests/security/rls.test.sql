@@ -13,7 +13,10 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
 insert into public.goals (id, title) values ('10000000-0000-0000-0000-00000000000a', 'Diploma');
 insert into public.tasks (id, title, goal_id) values ('20000000-0000-0000-0000-00000000000a', 'Ripetizioni', '10000000-0000-0000-0000-00000000000a');
-insert into public.audit_logs (actor, action, target_type, result) values ('user', 'task.create', 'task', 'success');
+do $$ begin
+  assert (select count(*) from public.audit_logs where action = 'tasks.insert') = 1, 'task insert was not audited';
+  assert (select actor from public.audit_logs where action = 'tasks.insert') = 'user', 'audit actor should be user';
+end $$;
 
 -- Bob sees nothing of Alice's
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
@@ -51,6 +54,13 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a
 do $$ begin
   assert (select title from public.tasks where id = '20000000-0000-0000-0000-00000000000a') = 'Ripetizioni',
     'Alice task was modified by Bob';
+end $$;
+do $$ begin
+  begin
+    insert into public.audit_logs (actor, action, target_type, result) values ('user', 'fake', 'task', 'success');
+    raise exception 'client could forge an audit entry';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 do $$ begin
   begin
