@@ -6,10 +6,10 @@ Fonte: SPEC.md §13-§14 e §18. Ogni incremento cita gli ID dei requisiti e chi
 
 | # | Spike | Dove | Stato |
 | --- | --- | --- | --- |
-| 1 | EventKit: permessi concessi, negati, revocati | Mac + iPhone | Da fare (serve Mac) |
-| 2 | Speech: riconoscimento in italiano + correzione trascrizione | Mac + iPhone | Da fare (serve Mac) |
-| 3 | Camera in foreground, sospensione e blocco schermo | Mac + iPhone | Da fare (serve Mac) |
-| 4 | Entitlement FamilyControls: richiesta e flusso minimo | Apple Developer | Da fare (Lorenzo) |
+| 1 | EventKit: permessi concessi, negati, revocati | Mac + iPhone | Rimandato: app iOS per ultima |
+| 2 | Speech: riconoscimento in italiano + correzione trascrizione | Mac + iPhone | Rimandato: app iOS per ultima |
+| 3 | Camera in foreground, sospensione e blocco schermo | Mac + iPhone | Rimandato: app iOS per ultima |
+| 4 | Entitlement FamilyControls: richiesta e flusso minimo | Apple Developer | Rimandato: app iOS per ultima |
 | 5 | Account Windows di test o VM | PC Windows | Da fare (Lorenzo) |
 | 6 | Un adapter Windows per-utente read/apply/verify/restore | PC Windows | Piano pronto: [WINDOWS_POC_PLAN.md](WINDOWS_POC_PLAN.md) |
 | 7 | Limiti personalizzazione taskbar Windows 11 | PC Windows | Da verificare |
@@ -25,8 +25,9 @@ Exit: esito scritto per ogni spike (funziona / serve approvazione / non possibil
 3. **Command Center web minimo** (Next.js): login, lista task di oggi, form "scrivi un impegno" con conferma. TASK-001, CAL-001.
 4. **Endpoint task e impegni** con validazione, idempotenza e audit. TASK-001..004, CAL-005.
 5. **Prototipo Windows** (spike 6) su account di test. WIN-001..006.
-6. **Shell iOS** con login e lista task (dopo spike 1-3). AUTH-001.
-7. **Sessioni di focus** con timer persistente. SESSION-001..004.
+6. **Sessioni di focus** con timer persistente. SESSION-001..004.
+
+L'app iPhone (spike 1-4, shell iOS, EventKit, voce, camera, Screen Time) è l'ultima fase, dopo l'MVP su backend, web e Windows (decisione del product owner, 2026-12-11).
 
 ## Milestone verso l'MVP
 
